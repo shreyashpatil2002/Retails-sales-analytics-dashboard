@@ -9,8 +9,8 @@ def run_complete_etl():
     """Day 1: Load → Clean → SQL in 50 lines"""
     ensure_data_dir()
     
-    if not os.path.exists('data/raw_sales.csv'):
-        print("❌ Error: data/raw_sales.csv not found. Please download it first.")
+    if not os.path.exists('data/raw_sales.csv') and not os.path.exists('Superstore.csv'):
+        print("❌ Error: Valid data not found. Please download the CSV first.")
         # Create a mock dataset for testing if it's missing just so the app doesn't crash entirely
         print("⚠️ Generating mock data for demonstration.")
         data = {
@@ -29,10 +29,16 @@ def run_complete_etl():
     engine = create_engine('sqlite:///sales.db')
     
     # Load raw data
-    df = pd.read_csv('data/raw_sales.csv')
-    
+    if os.path.exists('Superstore.csv'):
+        df = pd.read_csv('Superstore.csv', encoding='latin1')
+        # Standardize column names to match what the app expects
+        df.columns = df.columns.str.lower().str.replace(' ', '_').str.replace('-', '_')
+    else:
+        df = pd.read_csv('data/raw_sales.csv', encoding='latin1')
+        df.columns = df.columns.str.lower().str.replace(' ', '_').str.replace('-', '_')
+        
     # Data cleaning (Deloitte quality standards)
-    df['order_date'] = pd.to_datetime(df['order_date'], errors='coerce')
+    df['order_date'] = pd.to_datetime(df['order_date'], format='mixed', dayfirst=True, errors='coerce')
     df['profit_margin'] = df['profit'] / df['sales']
     df.dropna(subset=['sales', 'quantity', 'order_date'], inplace=True)
     df.drop_duplicates(subset=['order_id'], inplace=True)

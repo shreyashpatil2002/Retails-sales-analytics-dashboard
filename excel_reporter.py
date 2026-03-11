@@ -3,13 +3,13 @@ import io
 from sqlalchemy import create_engine
 from analytics_queries import get_executive_metrics, get_top_products_margin, get_customer_rfm
 
-def generate_executive_report():
+def generate_executive_report(where_clause=""):
     engine = create_engine('sqlite:///sales.db')
     
     try:
-        exec_df = get_executive_metrics(engine)
-        prod_df = get_top_products_margin(engine)
-        cust_df = get_customer_rfm(engine)
+        exec_df = get_executive_metrics(engine, where_clause)
+        prod_df = get_top_products_margin(engine, where_clause)
+        cust_df = get_customer_rfm(engine, where_clause)
     except Exception as e:
         print(f"Error generating report data: {e}")
         exec_df = pd.DataFrame()
